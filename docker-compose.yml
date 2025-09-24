@@ -1,0 +1,54 @@
+services:
+  joomla:
+    image: joomla:3.10.12-php8.0-apache
+    container_name: joomla_web
+    restart: unless-stopped
+    links:
+      - joomlamysql
+    ports:
+      - 8080:80
+    environment:
+      JOOMLA_DB_HOST: joomlamysql
+      JOOMLA_DB_NAME: joomladb
+      JOOMLA_DB_USER: joomlauser
+      JOOMLA_DB_PASSWORD: 147258369
+    networks:
+      - joomla
+
+  joomlamysql:
+    image: mysql:latest
+    container_name: joomla_db
+    ports:
+      - 3306:3306
+    volumes:
+        - db:/var/lib/mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: joomladb
+      MYSQL_USER: joomlauser
+      MYSQL_PASSWORD: 147258369
+    networks:
+      - joomla
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: joomla_phpmyadmin
+    restart: unless-stopped
+    links:
+      - joomlamysql
+    ports:
+      - 8888:80
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      PMA_HOST: joomlamysql
+    networks:
+      - joomla
+
+networks:
+  joomla:
+    name: joomla-network
+    driver: bridge
+
+volumes:
+  db: {}
