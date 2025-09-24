@@ -1,0 +1,2 @@
+# joomla
+Local Joomla setup
